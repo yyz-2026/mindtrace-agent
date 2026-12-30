@@ -17,6 +17,8 @@ from .items import ITEMS, get_item
 from .state import PROJECT_ROOT
 
 DEFAULT_KB_PATH = PROJECT_ROOT / "agent" / "knowledge" / "base.json"
+MAX_ANSWER_CHARS = 1000
+MAX_REASONING_CHARS = 5000
 
 TOOL_SPECS: dict[str, dict] = {
     "record_evidence": {
@@ -106,8 +108,12 @@ def record_evidence(item_id: str, student_answer: str, reasoning: str = "") -> d
         raise ToolError("UNKNOWN_ITEM", f"题目 {item_id!r} 不在内置题库中。")
     if not isinstance(student_answer, str) or not student_answer.strip():
         raise ToolError("EMPTY_ANSWER", "学生答案不能为空。")
+    if len(student_answer.strip()) > MAX_ANSWER_CHARS:
+        raise ToolError("ANSWER_TOO_LONG", f"学生答案超过 {MAX_ANSWER_CHARS} 字符上限。")
     if reasoning is not None and not isinstance(reasoning, str):
         raise ToolError("INVALID_REASONING", "解题过程必须是文本。")
+    if len((reasoning or "").strip()) > MAX_REASONING_CHARS:
+        raise ToolError("REASONING_TOO_LONG", f"解题过程超过 {MAX_REASONING_CHARS} 字符上限。")
 
     evidence = {
         "evidence_id": f"ev_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",

@@ -8,6 +8,13 @@
 
 ![Demo 运行截图](docs/demo.png)
 
+## 交付物
+
+- 课程设计报告：完整版通过课程平台提交；公开仓库中为封面已脱敏版本 `docs/人工智能课程设计报告_MindTrace-Agent.docx`（按学校模板填写，含架构图、数据流图、工作流图、测试表与交付清单）。
+- 网页 Demo：`python app.py` 后访问 `http://127.0.0.1:8765/`；运行截图 `docs/demo.png`。
+- 自动化测试：`python -m unittest discover -s tests -v`（10 项全部通过）。
+- 任务日志样本：`docs/tool_log.json`、`data/tasks/<task_id>.json`；开发迭代说明见 `docs/improvement_before_after.md`。
+
 ## 1. 问题定义
 
 - **目标用户**：初中数学教师与课后辅导场景。
@@ -116,7 +123,8 @@ LLM_MODEL=...
 
 - 基线版本：`main` 分支首个提交（完整可运行的确定性基线）。
 - 改进提交：`feature/evidence-validation` 分支（见 PR）——增加作答/过程长度上限校验与回归测试，防止超长输入进入证据链。
-- 测试：`python -m unittest discover -s tests -v`，8 项测试全部通过（输出见 `docs/test_output.txt`）。
+- 测试：`python -m unittest discover -s tests -v`，10 项测试全部通过（输出见 `docs/test_output.txt`）。
+- 改进前后对比：见 `docs/improvement_before_after.md`。
 - PR 与提交记录：见 GitHub 仓库的 Pull Requests 与 Commits 页面。
 
 ## 9. 权属
