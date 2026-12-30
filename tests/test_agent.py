@@ -80,6 +80,23 @@ class AgentTestCase(unittest.TestCase):
         self.assertEqual(loaded["task_id"], state["task_id"])
         self.assertEqual(loaded["status"], "completed")
 
+    def test_overlong_answer_is_rejected(self) -> None:
+        answer = "x=2（" + "补充说明" * 1200 + "）"
+        state = self.agent.run(item_id="eq-2x-plus-3", student_answer=answer, reasoning="2x=7-3=4，x=2")
+        self.assertEqual(state["status"], "error")
+        self.assertEqual(state["errors"][0]["code"], "ANSWER_TOO_LONG")
+        self.assertIsNone(state["feedback"])
+
+    def test_overlong_reasoning_is_rejected(self) -> None:
+        state = self.agent.run(
+            item_id="eq-2x-plus-3",
+            student_answer="x=2",
+            reasoning="a" * 6000,
+        )
+        self.assertEqual(state["status"], "error")
+        self.assertEqual(state["errors"][0]["code"], "REASONING_TOO_LONG")
+        self.assertIsNone(state["feedback"])
+
     def test_verifier_rejects_uncited_feedback(self) -> None:
         state = self.agent.run(item_id="eq-2x-plus-3", student_answer="x=5", reasoning="2x=7+3")
         tampered = dict(state)

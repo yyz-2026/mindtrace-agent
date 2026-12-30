@@ -116,7 +116,8 @@ LLM_MODEL=...
 
 - 基线版本：`main` 分支首个提交（完整可运行的确定性基线）。
 - 改进提交：`feature/evidence-validation` 分支（见 PR）——增加作答/过程长度上限校验与回归测试，防止超长输入进入证据链。
-- 测试：`python -m unittest discover -s tests -v`，8 项测试全部通过（输出见 `docs/test_output.txt`）。
+- 测试：`python -m unittest discover -s tests -v`，10 项测试全部通过（输出见 `docs/test_output.txt`）。
+- 改进前后对比：见 `docs/improvement_before_after.md`。
 - PR 与提交记录：见 GitHub 仓库的 Pull Requests 与 Commits 页面。
 
 ## 9. 权属
