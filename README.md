@@ -10,7 +10,7 @@
 
 ## 交付物
 
-- 课程设计报告：`docs/人工智能课程设计报告_MindTrace-Agent.docx`（按学校模板填写，含架构图、数据流图、工作流图、测试表与交付清单）。
+- 课程设计报告：完整版通过课程平台提交；公开仓库中为封面已脱敏版本 `docs/人工智能课程设计报告_MindTrace-Agent.docx`（按学校模板填写，含架构图、数据流图、工作流图、测试表与交付清单）。
 - 网页 Demo：`python app.py` 后访问 `http://127.0.0.1:8765/`；运行截图 `docs/demo.png`。
 - 自动化测试：`python -m unittest discover -s tests -v`（10 项全部通过）。
 - 任务日志样本：`docs/tool_log.json`、`data/tasks/<task_id>.json`；开发迭代说明见 `docs/improvement_before_after.md`。
