@@ -177,7 +177,70 @@ def workflow():
     img.save(OUT / "workflow.png")
 
 
+def dataflow():
+    W, H = 1300, 820
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    d.text((60, 36), "MindTrace-Agent 模块结构与关键数据流", font=font(34, True), fill=INK)
+    d.text((60, 86), "正常请求：POST → 工具链 → 验证 → 任务 JSON；异常请求：ToolError → status=error，不生成反馈", font=font(18), fill=MUTED)
+
+    # top row
+    a = (60, 150, 330, 240)
+    b = (390, 150, 650, 240)
+    c = (710, 140, 1240, 260)
+    rounded(d, a, WHITE, LINE)
+    center_text(d, a, "前端 web/index.html\n提交作答 · 渲染结果", font(16))
+    rounded(d, b, WHITE, LINE)
+    center_text(d, b, "HTTP API app.py\n/api/analyze · /api/health\n/api/tasks/{task_id}", font(15))
+    rounded(d, c, GREEN_LIGHT, GREEN)
+    center_text(d, c, "Agent 控制层 MindTraceAgent.run\nagent/pipeline.py · agent/planner.py\n规划工具 · 记录日志 · 异常处理", font(16, True))
+    arrow(d, (330, 195), (390, 195))
+    arrow(d, (650, 195), (710, 195))
+
+    # response box
+    resp = (60, 360, 330, 560)
+    rounded(d, resp, WHITE, LINE)
+    center_text(d, resp, "HTTP 响应（JSON）\n\n正常 200：task_id、证据、评分、\n错因、知识引用、验证、工具日志\n\n异常 400：error 代码（如\nEMPTY_ANSWER / KB_MISSING）\nfeedback = None", font(13))
+    d.line((650, 210, 360, 210), fill=GREEN, width=4)
+    d.line((360, 210, 360, 460), fill=GREEN, width=4)
+    arrow(d, (360, 460), (330, 460), head=10)
+
+    # tools / knowledge / verifier / state
+    tools = (710, 300, 1240, 400)
+    kb = (710, 440, 1240, 530)
+    ver = (390, 300, 650, 400)
+    state = (390, 460, 650, 560)
+    rounded(d, tools, WHITE, LINE)
+    center_text(d, tools, "真实工具层 agent/tools.py\nrecord_evidence · grade_answer · analyze_misconception\nretrieve_knowledge · generate_feedback", font(14))
+    rounded(d, kb, GREEN_LIGHT, LINE)
+    center_text(d, kb, "知识库 agent/knowledge/base.json\n4 张知识卡（id / title / content / source / tags）", font(14))
+    rounded(d, ver, AMBER_LIGHT, (241, 217, 174))
+    center_text(d, ver, "验证层 agent/verifier.py\nverify_state：证据、引用、复核、日志 6 项规则", font(13))
+    rounded(d, state, WHITE, LINE)
+    center_text(d, state, "状态与日志 data/tasks/<task_id>.json\nlogs/agent.log · 教师复核 pending", font(14))
+    # control -> tools
+    arrow(d, (900, 260), (900, 300))
+    # control -> verifier (orthogonal)
+    d.line((900, 260, 900, 280), fill=GREEN, width=4)
+    d.line((900, 280, 520, 280), fill=GREEN, width=4)
+    arrow(d, (520, 280), (520, 300), head=10)
+    # control -> state (left route)
+    d.line((710, 200, 360, 200), fill=GREEN, width=3)
+    d.line((360, 200, 360, 510), fill=GREEN, width=3)
+    arrow(d, (360, 510), (390, 510), head=10)
+    # tools <-> knowledge
+    arrow(d, (900, 400), (900, 440), width=3, head=10)
+    arrow(d, (1050, 440), (1050, 400), width=3, head=10)
+    d.text((910, 408), "检索/返回", font=font(12), fill=MUTED)
+    # verifier -> state
+    arrow(d, (520, 400), (520, 460), width=3, head=10)
+
+    d.text((60, 760), "说明：正常请求必须经过工具调用、知识引用与规则验证；任何工具失败都会记录结构化错误并停止，不会伪造最终反馈。", font=font(14), fill=MUTED)
+    img.save(OUT / "dataflow.png")
+
+
 if __name__ == "__main__":
     architecture()
     workflow()
-    print("saved", OUT / "architecture.png", OUT / "workflow.png")
+    dataflow()
+    print("saved", OUT / "architecture.png", OUT / "workflow.png", OUT / "dataflow.png")
