@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MindTrace-Agent · 学习证据可追溯的教育智能体</title>
+<style>
+  :root {
+    --bg: #f3f7f3;
+    --card: #ffffff;
+    --ink: #14231b;
+    --muted: #5c6f63;
+    --line: #dfe8e1;
+    --green: #146c43;
+    --green-soft: #e8f5ec;
+    --amber: #a15c00;
+    --amber-soft: #fff4e0;
+    --red: #a82626;
+    --red-soft: #fdeaea;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 500px at 10% -10%, #dcefe2 0%, transparent 60%), var(--bg);
+    line-height: 1.6;
+  }
+  header {
+    padding: 26px 32px 18px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(145deg, #1d8a5b, #0d4d31);
+    color: #fff; display: grid; place-items: center; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(20,108,67,.25);
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
+  .tag {
+    font-size: 12px; padding: 2px 9px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green); border: 1px solid #c9e6d3;
+  }
+  .sub { color: var(--muted); margin: 8px 0 0; font-size: 14px; max-width: 880px; }
+  main {
+    max-width: 1180px; margin: 0 auto; padding: 0 32px 40px;
+    display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px;
+    align-items: start;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; box-shadow: 0 8px 26px rgba(20, 60, 38, .06);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  select, textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+    font: inherit; color: var(--ink); background: #fbfdfb; outline: none;
+  }
+  select:focus, textarea:focus { border-color: #7fc09a; box-shadow: 0 0 0 3px rgba(20,108,67,.10); }
+  textarea { min-height: 62px; resize: vertical; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  button {
+    border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; cursor: pointer;
+    background: var(--green); color: #fff; font-weight: 600;
+  }
+  button:hover { filter: brightness(1.08); }
+  button.ghost { background: #fff; color: var(--green); border: 1px solid #c9e6d3; font-weight: 500; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .badge {
+    display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px;
+    border: 1px solid transparent;
+  }
+  .ok { background: var(--green-soft); color: var(--green); border-color: #c9e6d3; }
+  .warn { background: var(--amber-soft); color: var(--amber); border-color: #f1d9ae; }
+  .bad { background: var(--red-soft); color: var(--red); border-color: #f2c5c5; }
+  .result { min-height: 360px; }
+  .result-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .kv { border: 1px dashed var(--line); border-radius: 12px; padding: 11px 13px; margin-top: 10px; background: #fbfdfb; }
+  .kv h3 { margin: 0 0 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .metric { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .metric small { color: var(--muted); }
+  .metric .big { font-size: 18px; font-weight: 700; }
+  ul.clean { margin: 6px 0 0; padding-left: 18px; }
+  ul.clean li { margin: 3px 0; }
+  .know { border-left: 3px solid #64b183; padding: 6px 10px; margin: 8px 0; background: #f7fbf8; border-radius: 0 8px 8px 0; }
+  .know b { font-size: 14px; }
+  .know p { margin: 4px 0; font-size: 13px; }
+  .know small { color: var(--muted); }
+  .toolrow { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 7px; background: #fbfdfb; }
+  .toolhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .toolhead code { font-size: 12px; color: var(--ink); font-weight: 600; }
+  .toolrow pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; font-size: 11px; color: #33473a; font-family: Consolas, "Courier New", monospace; }
+  .empty { color: var(--muted); font-size: 13px; padding: 28px 0; text-align: center; }
+  .banner { margin-top: 12px; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  .banner.green { background: var(--green-soft); border: 1px solid #c9e6d3; color: #14532d; }
+  .banner.amber { background: var(--amber-soft); border: 1px solid #f1d9ae; color: #7a4500; }
+  .banner.red { background: var(--red-soft); border: 1px solid #f2c5c5; color: #7f1d1d; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 32px 30px; color: var(--muted); font-size: 12px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 0 16px 30px; } header { padding: 20px 16px 14px; } .grid3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">MT</div>
+    <h1>MindTrace-Agent</h1>
+    <span class="tag">学习证据可追溯的教育智能体</span>
+    <span class="tag" id="modeTag">规划器：加载中…</span>
+  </div>
+  <p class="sub">输入学生作答，Agent 会调用真实 Python 工具完成证据记录、评分、错因推断、知识检索与反馈生成；每一步都会留下可核验的日志。错误诊断明确标注为规则推断，并保留教师复核状态。</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>提交学生作答</h2>
+    <label for="item">题目</label>
+    <select id="item"></select>
+    <label for="answer">最终答案</label>
+    <textarea id="answer" placeholder="例如：x=5"></textarea>
+    <label for="reasoning">解题过程</label>
+    <textarea id="reasoning" placeholder="例如：2x = 7 + 3 = 10，两边同除以 2，得 x = 5"></textarea>
+    <div class="row">
+      <button id="run">运行 Agent 分析</button>
+      <button class="ghost" id="wrong">填入错误示例</button>
+      <button class="ghost" id="right">填入正确示例</button>
+    </div>
+    <p class="hint">演示数据保存在本机 <code>data/tasks/</code>；所有工具都在本进程内真实执行，未调用外部大模型。</p>
+  </section>
+
+  <section class="card result" id="resultCard">
+    <div id="empty" class="empty">左侧填写作答后点击“运行 Agent 分析”，这里会展示证据链、评分、错因推断、知识引用、验证结果与工具调用日志。</div>
+    <div id="content" style="display:none"></div>
+  </section>
+</main>
+<footer>MindTrace-Agent v1.0 · 人工智能课程设计 · 仅用于教学演示；错误诊断需教师复核。</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [];
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function badge(ok, textOk, textBad) {
+  return `<span class="badge ${ok ? 'ok' : 'bad'}">${esc(ok ? textOk : textBad)}</span>`;
+}
+
+async function init() {
+  try {
+    const r = await fetch('/api/items');
+    const j = await r.json();
+    items = j.items || [];
+    $('item').innerHTML = items.map(i => `<option value="${esc(i.id)}">${esc(i.title)}</option>`).join('');
+    const h = await (await fetch('/api/health')).json();
+    $('modeTag').textContent = '规划器：' + (h.planner === 'rule-based-fallback' ? '规则回退（未配置 LLM 密钥）' : h.planner);
+  } catch (e) {
+    $('modeTag').textContent = '规划器：不可用';
+  }
+}
+
+function fillWrong() {
+  $('answer').value = 'x=5';
+  $('reasoning').value = '2x = 7 + 3 = 10，两边同除以 2，得 x = 5';
+}
+function fillRight() {
+  $('answer').value = 'x=2';
+  $('reasoning').value = '2x = 7 - 3 = 4，两边同除以 2，得 x = 2';
+}
+
+function render(state) {
+  const content = $('content');
+  const statusClass = state.status === 'completed' ? 'ok' : (state.status === 'error' ? 'bad' : 'warn');
+  const statusText = state.status === 'completed' ? '完成（待教师复核）' : (state.status === 'error' ? '工具失败（未生成最终反馈）' : state.status);
+  const g = state.grading || {};
+  const mis = state.misconception || {};
+  const v = state.verification || {};
+  const fb = state.feedback || {};
+  const items = (state.knowledge && state.knowledge.items) || [];
+  const tools = state.tool_log || [];
+  const errors = state.errors || [];
+
+  let html = '';
+  html += `<div class="result-head"><div><b>任务 ${esc(state.task_id || '')}</b><div class="muted">阶段：${esc(state.stage || '')} · 规划器：${esc((state.planner || {}).mode || '')}</div></div><span class="badge ${statusClass}">${esc(statusText)}</span></div>`;
+
+  if (errors.length) {
+    html += `<div class="banner red"><b>错误：</b>${esc(errors[0].code || '')} · ${esc(errors[0].message || '')}</div>`;
+  }
+
+  html += `<div class="grid3">
+    <div class="metric"><small>评分结果</small><div class="big">${g.correct ? '正确' : '错误'}</div><div class="muted">学生 ${esc(g.normalized_answer || '—')} / 标准 ${esc(g.expected_answer || '—')}</div></div>
+    <div class="metric"><small>错因推断</small><div class="big">${esc(mis.label || '—')}</div><div class="muted">置信度：${esc(mis.confidence || '—')}</div></div>
+    <div class="metric"><small>验证结果</small><div class="big">${v.passed ? '通过' : '未通过'}</div><div class="muted">${esc((v.checks || []).filter(c => c.passed).length)} / ${esc((v.checks || []).length)} 项规则</div></div>
+  </div>`;
+
+  if (state.evidence) {
+    html += `<div class="kv"><h3>作答证据</h3><div class="muted">evidence_id：${esc(state.evidence.evidence_id)} · 记录时间：${esc(state.evidence.recorded_at)}</div><div>答案：${esc(state.evidence.student_answer)}</div><div class="muted">解题过程：${esc(state.evidence.reasoning || '（未填写）')}</div></div>`;
+  }
+
+  if (fb.feedback) {
+    html += `<div class="kv"><h3>Agent 反馈</h3><div>${esc(fb.feedback)}</div><div class="muted" style="margin-top:6px">下一步：${esc(fb.next_prompt || '')}</div></div>`;
+  }
+
+  if (items.length) {
+    html += `<div class="kv"><h3>知识引用（可追溯来源）</h3>` + items.map(k => `<div class="know"><b>${esc(k.title)}</b> <small>${esc(k.id)} · 相关度 ${esc(k.score)}</small><p>${esc(k.content)}</p><small>来源：${esc(k.source)}</small></div>`).join('') + `</div>`;
+  }
+
+  html += `<div class="kv"><h3>验证检查项</h3><ul class="clean">` + (v.checks || []).map(c => `<li>${c.passed ? '✅' : '❌'} ${esc(c.name)} — ${esc(c.detail)}</li>`).join('') + `</ul></div>`;
+
+  html += `<div class="kv"><h3>工具调用日志（真实执行）</h3>` +
+    tools.map(t => {
+      let summary;
+      if (t.ok) summary = JSON.stringify(t.result).slice(0, 600);
+      else summary = (t.error && (t.error.code + ': ' + t.error.message)) || '失败';
+      return `<div class="toolrow"><div class="toolhead"><span>#${esc(t.seq)}</span><code>${esc(t.tool)}</code><span>${t.ok ? '✅ 成功' : '❌ 失败'}</span><span>${esc(t.duration_ms)} ms</span></div><pre>${esc(summary)}</pre></div>`;
+    }).join('') + `</div>`;
+
+  html += `<div class="banner ${state.teacher_review && state.teacher_review.status === 'pending' ? 'amber' : 'green'}">教师复核状态：<b>${esc((state.teacher_review || {}).status || '—')}</b> · 错误诊断由规则推断，不能替代教师判断。</div>`;
+
+  content.innerHTML = html;
+  $('empty').style.display = 'none';
+  content.style.display = 'block';
+}
+
+async function run() {
+  const payload = {
+    item_id: $('item').value,
+    student_answer: $('answer').value,
+    reasoning: $('reasoning').value,
+  };
+  $('run').disabled = true;
+  $('run').textContent = '运行中…';
+  try {
+    const r = await fetch('/api/analyze', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+    if (data && data.task_id) render(data);
+    else {
+      $('content').style.display = 'block';
+      $('empty').style.display = 'none';
+      $('content').innerHTML = `<div class="banner red">请求失败：${esc(data.error || r.status)}</div>`;
+    }
+  } catch (e) {
+    $('content').style.display = 'block';
+    $('empty').style.display = 'none';
+    $('content').innerHTML = `<div class="banner red">网络错误：${esc(e.message)}</div>`;
+  } finally {
+    $('run').disabled = false;
+    $('run').textContent = '运行 Agent 分析';
+  }
+}
+
+$('run').addEventListener('click', run);
+$('wrong').addEventListener('click', fillWrong);
+$('right').addEventListener('click', fillRight);
+init();
+fillWrong();
+</script>
+</body>
+</html>
